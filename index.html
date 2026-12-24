@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>May Sasabihin Ako 💙</title>
+  <style>
+    :root {
+      --blue: #5aa9e6;
+      --deep-blue: #2878bd;
+      --pale-blue: #eaf6ff;
+      --white: #ffffff;
+      --text: #24506f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: hidden;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(145deg, #dff2ff, #f8fcff 55%, #cce9ff);
+    }
+
+    .decor {
+      position: fixed;
+      color: rgba(40, 120, 189, .16);
+      font-size: clamp(28px, 6vw, 58px);
+      user-select: none;
+      pointer-events: none;
+      animation: float 5s ease-in-out infinite;
+    }
+    .d1 { top: 8%; left: 8%; }
+    .d2 { top: 17%; right: 9%; animation-delay: 1s; }
+    .d3 { bottom: 10%; left: 12%; animation-delay: 2s; }
+    .d4 { bottom: 13%; right: 11%; animation-delay: .5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-8deg); }
+      50% { transform: translateY(-13px) rotate(8deg); }
+    }
+
+    .app {
+      position: relative;
+      width: min(100%, 520px);
+      min-height: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 420px;
+      padding: clamp(25px, 7vw, 42px);
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 30px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 18px 55px rgba(40, 120, 189, .16);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform .45s ease, opacity .45s ease;
+    }
+
+    .card.exit {
+      opacity: 0;
+      transform: translateX(90px);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--pale-blue);
+      color: var(--deep-blue);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      color: var(--deep-blue);
+      font-size: clamp(27px, 7vw, 39px);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 0 0 26px;
+      font-size: clamp(17px, 4.5vw, 20px);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .options {
+      width: 100%;
+      display: grid;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 56px;
+      border: 0;
+      border-radius: 17px;
+      padding: 14px 20px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--deep-blue));
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #c5e4fa;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #c5e4fa;
+    }
+
+    button.selected {
+      outline: 4px solid #a8d9ff;
+      filter: saturate(1.2);
+    }
+
+    .next {
+      max-width: 260px;
+      margin-top: 4px;
+      background: linear-gradient(135deg, #398ed0, #1766a8);
+    }
+
+    .progress {
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      width: 140px;
+      height: 6px;
+      transform: translateX(-50%);
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(40,120,189,.15);
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--deep-blue);
+      transition: width .3s ease;
+    }
+
+    .final h1 { font-size: clamp(28px, 8vw, 43px); }
+    .final .heart { font-size: 52px; margin-bottom: 12px; }
+
+    .confetti {
+      position: fixed;
+      top: -15px;
+      width: 10px;
+      height: 15px;
+      z-index: 10;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translate3d(var(--drift), 110vh, 0) rotate(780deg); opacity: .9; }
+    }
+
+    @media (max-width: 380px) {
+      .app { min-height: 400px; }
+      .card { min-height: 390px; padding: 23px 19px; }
+      button { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="decor d1">♡</div>
+  <div class="decor d2">✦</div>
+  <div class="decor d3">♡</div>
+  <div class="decor d4">✧</div>
+
+  <main class="app">
+    <section class="card" id="card" aria-live="polite"></section>
+    <div class="progress"><span id="progressBar"></span></div>
+  </main>
+
+  <script>
+    // EDIT MO LANG ANG MGA TEXT DITO. Lahat ng slides/messages/questions ay nasa array na ito.
+    const SLIDES = [
+      {
+        type: "message",
+        title: "Hi!",
+        text: "Are you ready? May sasabihin lang ako sa'yo hehe.",
+        button: "Yes or Yes"
+      },
+      {
+        type: "message",
+        title: "Anthoneyyyyyy",
+        text: "May sasabihin ako... pero basahin mo muna nang maayos ha. HAHAHAHA",
+        button: "Next"
+      },
+      {
+        type: "question",
+        title: "Question 1",
+        text: "Handa ka na ba?",
+        options: ["Oo", "Oo na oo"],
+        button: "Next"
+      },
+      {
+        type: "message",
+        title: "Message",
+        text: "Hala, wait HAHAHAHAHAHHA... kinakabahan ba? 😭",
+        button: "Next"
+      },
+      {
+        type: "question",
+        title: "Question 2",
+        text: "Ready ka na ba talaga?",
+        options: ["OO", "OO ngani"],
+        button: "Next"
+      },
+      {
+        type: "final",
+        title: "Oo, sigi yah tayo na, pero gehh, oo na nga",
+        text: "HAHAHAHA! 💙",
+        button: "YAY!!!"
+      }
+    ];
+
+    let currentSlide = 0;
+    const card = document.getElementById("card");
+    const progressBar = document.getElementById("progressBar");
+
+    function renderSlide() {
+      const slide = SLIDES[currentSlide];
+      const isFinal = slide.type === "final" || slide.type === "final slide";
+      card.className = "card" + (isFinal ? " final" : "");
+
+      const optionsHTML = slide.type === "question"
+        ? `<div class="options">${(slide.options || []).map((option, index) =>
+            `<button type="button" class="option" data-option="${index}">${escapeHTML(option)}</button>`
+          ).join("")}</div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="badge">${isFinal ? "IT'S A YES! 💙" : `SLIDE ${currentSlide + 1} / ${SLIDES.length}`}</div>
+        ${isFinal ? '<div class="heart">💙</div>' : ""}
+        <h1>${escapeHTML(slide.title || "")}</h1>
+        <p>${escapeHTML(slide.text || "")}</p>
+        ${optionsHTML}
+        <button type="button" class="next" id="nextButton">${escapeHTML(slide.button || "Next")}</button>
+      `;
+
+      if (slide.type === "question") {
+        card.querySelectorAll(".option").forEach(optionButton => {
+          optionButton.addEventListener("click", () => {
+            card.querySelectorAll(".option").forEach(b => b.classList.remove("selected"));
+            optionButton.classList.add("selected");
+          });
+        });
+      }
+
+      document.getElementById("nextButton").addEventListener("click", nextSlide);
+      progressBar.style.width = `${((currentSlide + 1) / SLIDES.length) * 100}%`;
+    }
+
+    function nextSlide() {
+      if (currentSlide >= SLIDES.length - 1) {
+        launchConfetti();
+        return;
+      }
+
+      card.classList.add("exit");
+      window.setTimeout(() => {
+        currentSlide++;
+        renderSlide();
+      }, 300);
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function launchConfetti() {
+      const colors = ["#5aa9e6", "#2878bd", "#b9e2ff", "#ffffff", "#83c8f5"];
+      for (let i = 0; i < 130; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.setProperty("--drift", (Math.random() * 220 - 110) + "px");
+        piece.style.animationDuration = (2.2 + Math.random() * 2.5) + "s";
+        piece.style.animationDelay = (Math.random() * .8) + "s";
+        piece.style.borderRadius = Math.random() > .5 ? "50%" : "2px";
+        document.body.appendChild(piece);
+        window.setTimeout(() => piece.remove(), 5500);
+      }
+    }
+
+    renderSlide();
+  </script>
+</body>
+</html>
